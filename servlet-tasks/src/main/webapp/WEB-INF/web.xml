@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+         https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>Java Servlet Tasks</display-name>
+
+    <!-- Завдання 1: Цитата -->
+    <servlet>
+        <servlet-name>QuoteServlet</servlet-name>
+        <servlet-class>servlets.QuoteServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>QuoteServlet</servlet-name>
+        <url-pattern>/quote</url-pattern>
+    </servlet-mapping>
+
+    <!-- Завдання 2: Таблиця множення -->
+    <servlet>
+        <servlet-name>MultiplicationServlet</servlet-name>
+        <servlet-class>servlets.MultiplicationServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>MultiplicationServlet</servlet-name>
+        <url-pattern>/multiply</url-pattern>
+    </servlet-mapping>
+
+    <!-- Завдання 3: Вгадай число -->
+    <servlet>
+        <servlet-name>GuessServlet</servlet-name>
+        <servlet-class>servlets.GuessServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>GuessServlet</servlet-name>
+        <url-pattern>/guess</url-pattern>
+    </servlet-mapping>
+
+    <!-- Завдання 7: Анкета (включає 4, 5, 6) -->
+    <servlet>
+        <servlet-name>AnketaServlet</servlet-name>
+        <servlet-class>servlets.AnketaServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AnketaServlet</servlet-name>
+        <url-pattern>/anketa</url-pattern>
+    </servlet-mapping>
+
+</web-app>

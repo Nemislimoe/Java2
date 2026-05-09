@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Java Servlets — Практичні завдання</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Manrope:wght@400;600;800&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0f14; --surface: #151821; --card: #1c2030;
+      --border: #2a3045; --accent: #4f8ef7; --accent2: #a78bfa;
+      --text: #e2e8f0; --muted: #64748b; --radius: 12px;
+    }
+    body { font-family: 'Manrope', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 3rem 1rem; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .hero { margin-bottom: 3rem; }
+    .tag {
+      font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+      color: var(--accent); background: #1a2540; padding: .3rem .8rem;
+      border-radius: 20px; display: inline-block; margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      line-height: 1.2; margin-bottom: .75rem;
+    }
+    .sub { color: var(--muted); font-size: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.4rem;
+      text-decoration: none; color: var(--text);
+      transition: border-color .2s, transform .15s, box-shadow .2s;
+      display: block;
+    }
+    .card:hover {
+      border-color: var(--accent); transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(79,142,247,.15);
+    }
+    .card-num {
+      font-family: 'JetBrains Mono', monospace; font-size: .7rem;
+      color: var(--accent); margin-bottom: .5rem; letter-spacing: .1em;
+    }
+    .card-title { font-weight: 800; font-size: 1rem; margin-bottom: .4rem; }
+    .card-desc { font-size: .83rem; color: var(--muted); line-height: 1.5; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+    footer { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 3rem; font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="tag">☕ Курс: Мова програмування Java</div>
+      <h1>Вступ до розробки серверних рішень</h1>
+      <p class="sub">7 практичних завдань з Java Servlets</p>
+    </div>
+
+    <div class="grid">
+      <a href="/quote" class="card">
+        <div class="card-num">ЗАВДАННЯ 01</div>
+        <div class="card-title">Цитата Мартіна Фаулера</div>
+        <div class="card-desc">Відображення знаменитої цитати про написання зрозумілого коду</div>
+      </a>
+      <a href="/multiply" class="card">
+        <div class="card-num">ЗАВДАННЯ 02</div>
+        <div class="card-title">Таблиця множення</div>
+        <div class="card-desc">Введіть число — отримайте повну таблицю множення</div>
+      </a>
+      <a href="/guess" class="card">
+        <div class="card-num">ЗАВДАННЯ 03</div>
+        <div class="card-title">Вгадай число</div>
+        <div class="card-desc">Загадайте число від 0 до 100, а комп'ютер спробує вгадати</div>
+      </a>
+      <a href="/anketa" class="card">
+        <div class="card-num">ЗАВДАННЯ 04–07</div>
+        <div class="card-title">Анкета</div>
+        <div class="card-desc">ПІБ, телефон, email, вік, підписка, стать та валідація даних</div>
+      </a>
+    </div>
+
+    <hr class="divider">
+    <footer>Java Servlet API &nbsp;·&nbsp; Jakarta EE 6 &nbsp;·&nbsp; Embedded Jetty 11</footer>
+  </div>
+</body>
+</html>
