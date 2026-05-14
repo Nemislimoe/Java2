@@ -1,0 +1,4 @@
+db\DatabaseManager.class
+model\Notebook.class
+dao\NotebookDao.class
+ui\App.class
