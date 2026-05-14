@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(title, content)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title th:replace="${title}">Spring Tasks</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap');
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0a0c10;--surface:#12151c;--card:#181c26;--border:#252a38;
+      --accent:#6ee7b7;--accent2:#818cf8;--red:#f87171;--yellow:#fbbf24;
+      --text:#e2e8f0;--muted:#64748b;--radius:10px;
+      --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;
+    }
+    html{font-size:16px}
+    body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh}
+
+    /* NAV */
+    nav{background:var(--surface);border-bottom:1px solid var(--border);
+        padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;
+        position:sticky;top:0;z-index:50}
+    .brand{font-family:var(--mono);font-size:.75rem;color:var(--accent);
+           letter-spacing:.1em;text-decoration:none}
+    .nav-links{display:flex;gap:.4rem;flex-wrap:wrap}
+    .nav-link{font-family:var(--mono);font-size:.68rem;color:var(--muted);
+              text-decoration:none;padding:.3rem .75rem;border-radius:5px;
+              border:1px solid transparent;transition:all .2s}
+    .nav-link:hover,.nav-link.active{color:var(--text);border-color:var(--border)}
+
+    /* LAYOUT */
+    .page{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem}
+    .tag{font-family:var(--mono);font-size:.68rem;color:var(--accent);
+         background:#0a2a1e;padding:.25rem .75rem;border-radius:20px;
+         display:inline-block;margin-bottom:1rem;letter-spacing:.08em}
+    h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;line-height:1.2;
+       margin-bottom:.5rem;background:linear-gradient(135deg,var(--text),var(--muted));
+       -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    h2{font-size:1.2rem;font-weight:600;margin-bottom:1rem}
+    .bar{width:36px;height:3px;background:var(--accent);border-radius:2px;margin-bottom:1.5rem}
+
+    /* CARD */
+    .card{background:var(--card);border:1px solid var(--border);
+          border-radius:var(--radius);padding:1.8rem;margin-bottom:1.2rem}
+
+    /* BTN */
+    .btn{display:inline-flex;align-items:center;gap:.4rem;
+         background:var(--accent);color:#0a0c10;border:none;border-radius:6px;
+         padding:.55rem 1.3rem;font-family:var(--sans);font-size:.9rem;
+         font-weight:600;cursor:pointer;text-decoration:none;transition:opacity .15s}
+    .btn:hover{opacity:.85}
+    .btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+    .btn-sm{padding:.35rem .9rem;font-size:.8rem}
+
+    /* FORM */
+    input[type=number],input[type=text],select{
+      width:100%;background:var(--surface);border:1px solid var(--border);
+      border-radius:6px;color:var(--text);font-family:var(--sans);
+      font-size:.95rem;padding:.55rem 1rem;outline:none;transition:border-color .2s;
+      margin-bottom:.75rem}
+    input:focus,select:focus{border-color:var(--accent)}
+    label{font-family:var(--mono);font-size:.68rem;color:var(--muted);
+          text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:.35rem}
+
+    /* ALERT */
+    .alert-err{background:#2a1010;color:var(--red);border:1px solid #5c1d1d;
+               border-radius:6px;padding:.7rem 1rem;margin-bottom:1rem;font-size:.88rem}
+
+    /* UTILITY */
+    .flex{display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    @media(max-width:540px){.grid-2{grid-template-columns:1fr}}
+    .muted{color:var(--muted);font-size:.85rem}
+    .mono{font-family:var(--mono)}
+    .fade{animation:fade .4s ease both}
+    @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/">⚡ SPRING TASKS</a>
+  <div class="nav-links">
+    <a class="nav-link" th:classappend="${currentPage == 'day'}    ? 'active'" href="/day">01–02 День</a>
+    <a class="nav-link" th:classappend="${currentPage == 'random'} ? 'active'" href="/random">03–04 Число</a>
+    <a class="nav-link" th:classappend="${currentPage == 'quote'}  ? 'active'" href="/quote">05–06 Цитати</a>
+  </div>
+</nav>
+<div class="page fade" th:replace="${content}">content</div>
+</body>
+</html>

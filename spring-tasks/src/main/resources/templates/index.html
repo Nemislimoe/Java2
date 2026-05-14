@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Головна — Spring Tasks</title></head>
+<body><section>
+  <span class="tag">☕ Spring Boot — Практичні завдання</span>
+  <h1>Вступ до Spring</h1>
+  <div class="bar"></div>
+  <p class="muted" style="margin-bottom:2rem">6 завдань: сервіси, контролери, Thymeleaf</p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem">
+    <a href="/day" style="text-decoration:none">
+      <div class="card" style="cursor:pointer;transition:border-color .2s"
+           onmouseover="this.style.borderColor='var(--accent)'"
+           onmouseout="this.style.borderColor='var(--border)'">
+        <div style="font-family:var(--mono);font-size:.65rem;color:var(--accent);margin-bottom:.6rem">ЗАВДАННЯ 01–02</div>
+        <div style="font-weight:600;margin-bottom:.4rem">День тижня</div>
+        <div class="muted" style="font-size:.83rem">Поточний день на 6 мовах через @Service і Locale</div>
+      </div>
+    </a>
+    <a href="/random" style="text-decoration:none">
+      <div class="card" style="cursor:pointer;transition:border-color .2s"
+           onmouseover="this.style.borderColor='var(--accent2)'"
+           onmouseout="this.style.borderColor='var(--border)'">
+        <div style="font-family:var(--mono);font-size:.65rem;color:var(--accent2);margin-bottom:.6rem">ЗАВДАННЯ 03–04</div>
+        <div style="font-weight:600;margin-bottom:.4rem">Випадкове число</div>
+        <div class="muted" style="font-size:.83rem">Генерація числа у довільному діапазоні через @RequestParam</div>
+      </div>
+    </a>
+    <a href="/quote" style="text-decoration:none">
+      <div class="card" style="cursor:pointer;transition:border-color .2s"
+           onmouseover="this.style.borderColor='var(--yellow)'"
+           onmouseout="this.style.borderColor='var(--border)'">
+        <div style="font-family:var(--mono);font-size:.65rem;color:var(--yellow);margin-bottom:.6rem">ЗАВДАННЯ 05–06</div>
+        <div style="font-weight:600;margin-bottom:.4rem">Випадкова цитата</div>
+        <div class="muted" style="font-size:.83rem">Цитати з автором за категоріями через Optional&lt;T&gt;</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="card" style="margin-top:1.5rem;font-family:var(--mono);font-size:.8rem;color:var(--muted);line-height:2">
+    <div>📦 Spring Boot <span style="color:var(--accent)">3.2.5</span></div>
+    <div>🌿 Thymeleaf template engine</div>
+    <div>🔧 Constructor Injection · @Service · @Controller · @RequestParam</div>
+  </div>
+</section></body>
+</html>

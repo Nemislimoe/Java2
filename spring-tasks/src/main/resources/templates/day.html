@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>День тижня</title></head>
+<body><section>
+
+  <span class="tag">ЗАВДАННЯ 01 — 02</span>
+  <h1>День тижня</h1>
+  <div class="bar"></div>
+
+  <!-- Вибір мови (Завдання 2) -->
+  <div class="card">
+    <h2>Завдання 02 — вибір мови</h2>
+    <form method="get" action="/day" class="flex">
+      <div style="flex:1;min-width:160px">
+        <label>Мова відображення</label>
+        <select name="lang">
+          <!-- th:each — цикл по Map.Entry; th:selected — порівняння значень -->
+          <option th:each="entry : ${locales}"
+                  th:value="${entry.key}"
+                  th:text="${entry.value.getDisplayLanguage(entry.value)}"
+                  th:selected="${entry.key == lang}">
+          </option>
+        </select>
+      </div>
+      <button class="btn" type="submit" style="margin-bottom:.75rem">Показати →</button>
+    </form>
+  </div>
+
+  <!-- Результат (Завдання 1) -->
+  <div class="card" style="text-align:center;padding:3rem 2rem">
+    <div style="font-family:var(--mono);font-size:.68rem;color:var(--muted);
+                letter-spacing:.12em;margin-bottom:1rem">
+      СЬОГОДНІ
+    </div>
+
+    <!-- th:text — виводить значення з Model -->
+    <div style="font-size:clamp(2.5rem,8vw,5rem);font-weight:700;
+                color:var(--accent);font-family:var(--mono);text-transform:capitalize"
+         th:text="${dayName}">
+      Понеділок
+    </div>
+
+    <div style="font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-top:.8rem">
+      День тижня №&nbsp;<span th:text="${dayNumber}" style="color:var(--text)">1</span>
+      &nbsp;·&nbsp; Мова:&nbsp;<span th:text="${lang}" style="color:var(--accent2)">uk</span>
+    </div>
+
+    <!-- Прогрес тижня -->
+    <div style="margin-top:2rem">
+      <div style="font-family:var(--mono);font-size:.68rem;color:var(--muted);
+                  margin-bottom:.5rem;letter-spacing:.08em">ПРОГРЕС ТИЖНЯ</div>
+      <div style="display:flex;gap:4px;justify-content:center">
+        <div th:each="i : ${#numbers.sequence(1,7)}"
+             th:style="${i <= dayNumber}
+                        ? 'width:32px;height:8px;border-radius:3px;background:var(--accent)'
+                        : 'width:32px;height:8px;border-radius:3px;background:var(--border)'">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Завдання 01 — як це працює</h2>
+    <div style="font-family:var(--mono);font-size:.8rem;color:var(--muted);line-height:2">
+      <div><span style="color:var(--accent)">@Service</span> DayOfWeekService</div>
+      <div style="padding-left:1.5rem">↳ LocalDate.now().getDayOfWeek()</div>
+      <div style="padding-left:1.5rem">↳ .getDisplayName(TextStyle.FULL, locale)</div>
+      <div><span style="color:var(--accent2)">@Controller</span> DayController</div>
+      <div style="padding-left:1.5rem">↳ @GetMapping("/day")</div>
+      <div style="padding-left:1.5rem">↳ @RequestParam(defaultValue = "uk") String lang</div>
+      <div style="padding-left:1.5rem">↳ model.addAttribute("dayName", ...)</div>
+    </div>
+  </div>
+
+</section></body>
+</html>

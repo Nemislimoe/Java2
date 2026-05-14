@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Цитати</title></head>
+<body><section>
+
+  <span class="tag">ЗАВДАННЯ 05 — 06</span>
+  <h1>Випадкова цитата</h1>
+  <div class="bar"></div>
+
+  <!-- Завдання 6: вибір категорії -->
+  <div class="card">
+    <h2>Завдання 06 — вибір категорії</h2>
+    <form method="get" action="/quote" class="flex">
+      <div style="flex:1;min-width:200px">
+        <label>Категорія цитати</label>
+        <select name="category">
+          <option value="" th:selected="${selectedCategory == null}">— Будь-яка —</option>
+          <!-- th:each ітерує список, th:selected порівнює значення -->
+          <option th:each="cat : ${categories}"
+                  th:value="${cat}"
+                  th:text="${cat}"
+                  th:selected="${cat == selectedCategory}">
+          </option>
+        </select>
+      </div>
+      <button class="btn" type="submit" style="margin-bottom:.75rem">🎲 Нова цитата</button>
+    </form>
+  </div>
+
+  <!-- Помилка (категорія порожня) -->
+  <div class="alert-err" th:if="${error}" th:text="${error}"></div>
+
+  <!-- Завдання 5 & 6: відображення цитати -->
+  <div class="card" th:if="${quote != null}"
+       style="position:relative;padding:2.5rem 2.5rem 2rem 4rem;
+              border-left:4px solid var(--yellow)">
+
+    <!-- Декоративна лапка -->
+    <div style="position:absolute;left:.8rem;top:.5rem;
+                font-size:4rem;color:var(--yellow);opacity:.3;
+                font-family:Georgia,serif;line-height:1">❝</div>
+
+    <!-- Текст цитати — th:text безпечно виводить значення -->
+    <div style="font-size:1.2rem;font-style:italic;line-height:1.75;
+                color:var(--text);margin-bottom:1.2rem"
+         th:text="${quote.text}">
+      Текст цитати
+    </div>
+
+    <!-- Автор -->
+    <div style="font-family:var(--mono);font-size:.78rem">
+      <span style="color:var(--yellow)" th:text="'— ' + ${quote.author}">— Автор</span>
+      <span style="display:inline-block;background:#1a1610;border:1px solid #3a3010;
+                   border-radius:20px;padding:.15rem .65rem;margin-left:.6rem;
+                   font-size:.65rem;color:var(--muted)"
+            th:text="${quote.category}">Категорія</span>
+    </div>
+
+    <!-- Інформація про автора (Завдання 5) -->
+    <div style="margin-top:1.2rem;padding:1rem;background:var(--bg);
+                border-radius:8px;border:1px solid var(--border)">
+      <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);
+                  text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem">
+        ПРО АВТОРА
+      </div>
+      <div style="font-size:.85rem;color:var(--muted);line-height:1.6"
+           th:text="${quote.authorInfo}">
+        Інформація про автора
+      </div>
+    </div>
+  </div>
+
+  <!-- Кнопка "Ще одна" -->
+  <div th:if="${quote != null}" style="display:flex;gap:.7rem">
+    <a th:href="@{/quote(category=${selectedCategory})}" class="btn">
+      🔄 Ще одна цитата
+    </a>
+    <a href="/quote" class="btn btn-ghost btn-sm" th:if="${selectedCategory != null}">
+      Без фільтру
+    </a>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem">
+    <h2>Як це працює</h2>
+    <div style="font-family:var(--mono);font-size:.8rem;color:var(--muted);line-height:2">
+      <div><span style="color:var(--accent)">@Service</span> QuoteService</div>
+      <div style="padding-left:1.5rem">↳ getRandomQuote()  <span style="color:var(--border)">// Завдання 5</span></div>
+      <div style="padding-left:1.5rem">↳ getRandomQuote(category): Optional&lt;Quote&gt;  <span style="color:var(--border)">// Завдання 6</span></div>
+      <div><span style="color:var(--accent2)">@Controller</span> QuoteController</div>
+      <div style="padding-left:1.5rem">↳ @RequestParam(required = false) String category</div>
+      <div style="padding-left:1.5rem">↳ Optional.isPresent() → model / error</div>
+    </div>
+  </div>
+
+</section></body>
+</html>

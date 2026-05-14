@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Випадкове число</title></head>
+<body><section>
+
+  <span class="tag">ЗАВДАННЯ 03 — 04</span>
+  <h1>Випадкове число</h1>
+  <div class="bar"></div>
+
+  <!-- Завдання 4: форма з діапазоном -->
+  <div class="card">
+    <h2>Завдання 04 — вкажіть діапазон</h2>
+    <form method="get" action="/random">
+      <div class="grid-2">
+        <div>
+          <label>Мінімум</label>
+          <input type="number" name="min" th:value="${rangeMin}" placeholder="0">
+        </div>
+        <div>
+          <label>Максимум</label>
+          <input type="number" name="max" th:value="${rangeMax}" placeholder="100">
+        </div>
+      </div>
+      <div class="flex">
+        <button class="btn" type="submit">🎲 Згенерувати</button>
+        <a href="/random" class="btn btn-ghost btn-sm">Скинути (0–100)</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Помилка -->
+  <div class="alert-err" th:if="${error}" th:text="${error}"></div>
+
+  <!-- Результат -->
+  <div class="card" style="text-align:center;padding:3rem 2rem" th:if="${number != null}">
+    <div style="font-family:var(--mono);font-size:.68rem;color:var(--muted);
+                letter-spacing:.12em;margin-bottom:1rem">
+      ВИПАДКОВЕ ЧИСЛО
+    </div>
+
+    <!-- Велике число -->
+    <div style="font-size:clamp(3rem,12vw,7rem);font-weight:700;
+                color:var(--accent2);font-family:var(--mono);line-height:1"
+         th:text="${number}">
+      42
+    </div>
+
+    <div style="font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-top:1rem">
+      Діапазон:&nbsp;
+      <span th:text="${rangeMin}" style="color:var(--text)">0</span>
+      &nbsp;–&nbsp;
+      <span th:text="${rangeMax}" style="color:var(--text)">100</span>
+    </div>
+
+    <!-- Візуальний прогрес-бар -->
+    <div style="margin-top:2rem;padding:0 2rem" th:if="${rangeMax > rangeMin}">
+      <div style="background:var(--border);border-radius:4px;height:6px;overflow:hidden">
+        <div th:style="'width:' + ${(number - rangeMin) * 100 / (rangeMax - rangeMin)} + '%;
+                        height:6px;background:var(--accent2);border-radius:4px;
+                        transition:width .5s ease'"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+                  font-family:var(--mono);font-size:.65rem;color:var(--muted);margin-top:.3rem">
+        <span th:text="${rangeMin}">0</span>
+        <span th:text="${rangeMax}">100</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Як це працює</h2>
+    <div style="font-family:var(--mono);font-size:.8rem;color:var(--muted);line-height:2">
+      <div><span style="color:var(--accent)">@Service</span> RandomNumberService</div>
+      <div style="padding-left:1.5rem">↳ random.nextInt(101)  <span style="color:var(--border)">// Завдання 3</span></div>
+      <div style="padding-left:1.5rem">↳ min + random.nextInt(max - min + 1)  <span style="color:var(--border)">// Завдання 4</span></div>
+      <div><span style="color:var(--accent2)">@Controller</span> RandomController</div>
+      <div style="padding-left:1.5rem">↳ @RequestParam(required = false) Integer min</div>
+      <div style="padding-left:1.5rem">↳ try/catch → model.addAttribute("error", ...)</div>
+    </div>
+  </div>
+
+</section></body>
+</html>
