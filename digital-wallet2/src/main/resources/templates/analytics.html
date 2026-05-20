@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:replace="~{layout :: sidebar}"></div>
+<div class="main" th:with="activePage='analytics'">
+    <div class="page-header"><h2>📊 Аналітика</h2><p>Статистика ваших фінансів</p></div>
+
+    <!-- Account & period selector -->
+    <div class="card mb-4 card-sm">
+        <form th:action="@{/analytics}" method="get" class="flex gap-4 items-center" style="flex-wrap:wrap">
+            <div class="form-group" style="margin:0;flex:1;min-width:200px">
+                <label>Рахунок</label>
+                <select name="accountId" class="form-control" onchange="this.form.submit()">
+                    <option th:each="acc : ${accounts}"
+                            th:value="${acc.id}"
+                            th:text="${acc.accountNumber} + ' (' + ${acc.currency} + ')'"
+                            th:selected="${selectedAccount != null and selectedAccount.id == acc.id}"></option>
+                </select>
+            </div>
+            <div class="form-group" style="margin:0">
+                <label>Період (днів)</label>
+                <select name="days" class="form-control" onchange="this.form.submit()">
+                    <option value="7" th:selected="${days==7}">7 днів</option>
+                    <option value="30" th:selected="${days==30}">30 днів</option>
+                    <option value="90" th:selected="${days==90}">90 днів</option>
+                    <option value="365" th:selected="${days==365}">Рік</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${selectedAccount == null}" class="card" style="text-align:center;padding:32px;color:var(--text2)">
+        У вас ще немає рахунків. <a th:href="@{/accounts/create}" style="color:var(--accent)">Створіть перший!</a>
+    </div>
+
+    <div th:if="${selectedAccount != null}">
+        <!-- Summary stats -->
+        <div class="grid-4 mb-4">
+            <div class="stat-card">
+                <div class="label">Витрати за період</div>
+                <div class="value text-red" th:text="${#numbers.formatDecimal(totalExpenses,1,2)} + ' ₴'">0 ₴</div>
+                <div class="sub" th:text="'за ' + ${days} + ' днів'"></div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Середня транзакція</div>
+                <div class="value text-blue" th:text="${#numbers.formatDecimal(average,1,2)} + ' ₴'">0 ₴</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Найбільша транзакція</div>
+                <div class="value" th:if="${largest}" th:text="${#numbers.formatDecimal(largest.amount,1,2)} + ' ₴'">0 ₴</div>
+                <div class="value text-muted" th:unless="${largest}">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Поточний баланс</div>
+                <div class="value text-green" th:text="${#numbers.formatDecimal(selectedAccount.balance,1,2)} + ' ₴'">0 ₴</div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <!-- Category breakdown -->
+            <div class="card">
+                <h3 style="font-size:15px;font-weight:700;margin-bottom:16px">Витрати по категоріях</h3>
+                <div th:if="${byCategory.empty}" class="text-muted text-sm">Немає даних</div>
+                <div th:each="entry : ${byCategory}" style="margin-bottom:12px">
+                    <div class="flex justify-between text-sm mb-4">
+                        <span th:switch="${entry.key.name()}">
+                            <span th:case="'FOOD'">🍔 Їжа</span>
+                            <span th:case="'TRANSPORT'">🚗 Транспорт</span>
+                            <span th:case="'ENTERTAINMENT'">🎭 Розваги</span>
+                            <span th:case="'BILLS'">📑 Рахунки</span>
+                            <span th:case="*">📦 Інше</span>
+                        </span>
+                        <strong th:text="${#numbers.formatDecimal(entry.value,1,2)} + ' ₴'"></strong>
+                    </div>
+                    <div style="height:6px;background:var(--surface2);border-radius:3px">
+                        <div style="height:100%;background:var(--accent);border-radius:3px;width:60%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top 5 expenses -->
+            <div class="card">
+                <h3 style="font-size:15px;font-weight:700;margin-bottom:16px">Топ-5 найбільших витрат</h3>
+                <div th:if="${top5.empty}" class="text-muted text-sm">Немає даних</div>
+                <div th:each="tx, iter : ${top5}" class="flex justify-between items-center" style="padding:10px 0;border-bottom:1px solid var(--border)">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="badge badge-gray" th:text="${iter.index+1}">1</span>
+                            <span class="text-sm" th:text="${tx.description ?: 'Без опису'}"></span>
+                        </div>
+                        <div class="text-muted" style="font-size:11px;margin-top:2px" th:text="${#temporals.format(tx.timestamp,'dd.MM.yyyy')}"></div>
+                    </div>
+                    <strong class="text-red" th:text="${#numbers.formatDecimal(tx.amount,1,2)} + ' ₴'"></strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

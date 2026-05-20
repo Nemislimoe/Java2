@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:replace="~{layout :: sidebar}"></div>
+<div class="main" th:with="activePage='accounts'">
+    <div class="page-header flex justify-between items-center">
+        <div>
+            <h2 th:text="'Рахунок ' + ${account.accountNumber}">Рахунок</h2>
+            <p th:text="'Відкрито: ' + ${#temporals.format(account.createdAt,'dd.MM.yyyy HH:mm')}"></p>
+        </div>
+        <a th:href="@{/accounts}" class="btn btn-secondary">← Назад</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="grid-2 mb-4">
+        <!-- Balance card -->
+        <div class="card">
+            <div class="text-muted text-sm">Поточний баланс</div>
+            <div style="font-size:36px;font-weight:800;color:var(--accent2);margin:12px 0"
+                 th:text="${#numbers.formatDecimal(account.balance,1,2)} + ' ' + ${account.currency}">0.00 UAH</div>
+            <div class="flex gap-2" style="flex-wrap:wrap">
+                <span th:switch="${account.type.name()}">
+                    <span th:case="'DEBIT'" class="badge badge-blue">Дебетний</span>
+                    <span th:case="'CREDIT'" class="badge badge-yellow">Кредитний</span>
+                    <span th:case="'SAVINGS'" class="badge badge-green">Ощадний (3% річних)</span>
+                </span>
+                <span th:if="${account.status.name()=='ACTIVE'}" class="badge badge-green">Активний</span>
+                <span th:if="${account.status.name()=='BLOCKED'}" class="badge badge-red">Заблоковано</span>
+            </div>
+        </div>
+        <!-- Actions -->
+        <div class="card">
+            <h3 style="font-size:15px;font-weight:700;margin-bottom:16px">Операції</h3>
+            <div th:if="${account.status.name()=='ACTIVE'}">
+                <!-- Deposit -->
+                <form th:action="@{/accounts/{id}/deposit(id=${account.id})}" method="post" class="flex gap-2 mb-4">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" name="category" value="OTHER"/>
+                    <input type="number" name="amount" step="0.01" min="0.01" placeholder="Сума поповнення" class="form-control"/>
+                    <input type="text" name="description" placeholder="Опис" class="form-control"/>
+                    <button type="submit" class="btn btn-success" style="white-space:nowrap">+ Поповнити</button>
+                </form>
+                <!-- Withdraw -->
+                <form th:action="@{/accounts/{id}/withdraw(id=${account.id})}" method="post" class="flex gap-2 mb-4">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" name="category" value="OTHER"/>
+                    <input type="number" name="amount" step="0.01" min="0.01" placeholder="Сума зняття" class="form-control"/>
+                    <input type="text" name="description" placeholder="Опис" class="form-control"/>
+                    <button type="submit" class="btn btn-danger" style="white-space:nowrap">- Зняти</button>
+                </form>
+                <form th:action="@{/accounts/{id}/block(id=${account.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn btn-secondary btn-sm">🔒 Заблокувати рахунок</button>
+                </form>
+            </div>
+            <div th:if="${account.status.name()=='BLOCKED'}">
+                <div class="alert alert-danger">Рахунок заблоковано. Операції недоступні.</div>
+                <form th:action="@{/accounts/{id}/unblock(id=${account.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn btn-success">🔓 Розблокувати</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Links to reports and transactions -->
+    <div class="flex gap-2 mb-4">
+        <a th:href="@{/transactions/account/{id}(id=${account.id})}" class="btn btn-secondary btn-sm">📋 Транзакції рахунку</a>
+        <a th:href="@{/reports/account/{id}(id=${account.id})}" class="btn btn-secondary btn-sm">📄 Звіт CSV</a>
+        <a th:href="@{/reports/history/{id}(id=${account.id})}" class="btn btn-secondary btn-sm">📝 Історія TXT</a>
+        <a th:href="@{/analytics(accountId=${account.id})}" class="btn btn-secondary btn-sm">📊 Аналітика</a>
+    </div>
+</div>
+</body>
+</html>

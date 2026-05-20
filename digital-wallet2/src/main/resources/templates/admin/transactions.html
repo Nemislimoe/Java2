@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:replace="~{layout :: sidebar}"></div>
+<div class="main" th:with="activePage='admin'">
+    <div class="page-header flex justify-between items-center">
+        <div><h2>📋 Глобальний журнал транзакцій</h2><p>Всі транзакції системи</p></div>
+        <a th:href="@{/admin}" class="btn btn-secondary">← Панель</a>
+    </div>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>Тип</th><th>Сума</th><th>З рахунку</th><th>На рахунок</th><th>Опис</th><th>Категорія</th><th>Статус</th><th>Дата</th></tr></thead>
+                <tbody>
+                <tr th:each="tx : ${transactions}">
+                    <td class="text-muted text-sm" th:text="${tx.id}"></td>
+                    <td><span th:switch="${tx.type.name()}">
+                        <span th:case="'DEPOSIT'" class="badge badge-green">▲ Депозит</span>
+                        <span th:case="'WITHDRAWAL'" class="badge badge-red">▼ Зняття</span>
+                        <span th:case="'TRANSFER'" class="badge badge-blue">↔ Переказ</span>
+                        <span th:case="'FEE'" class="badge badge-yellow">✦ Комісія</span>
+                        <span th:case="'REFUND'" class="badge badge-green">↩ Повернення</span>
+                    </span></td>
+                    <td class="font-bold" th:text="${#numbers.formatDecimal(tx.amount,1,2)} + ' ' + ${tx.currency}"></td>
+                    <td style="font-size:11px;color:var(--text2)" th:text="${tx.fromAccount?.accountNumber ?: '—'}"></td>
+                    <td style="font-size:11px;color:var(--text2)" th:text="${tx.toAccount?.accountNumber ?: '—'}"></td>
+                    <td class="text-sm" th:text="${tx.description ?: '—'}"></td>
+                    <td class="text-sm" th:text="${tx.category}"></td>
+                    <td><span th:if="${tx.status.name()=='COMPLETED'}" class="badge badge-green">✓</span>
+                        <span th:if="${tx.status.name()=='FAILED'}" class="badge badge-red">✗</span></td>
+                    <td class="text-sm text-muted" th:text="${#temporals.format(tx.timestamp,'dd.MM.yyyy HH:mm')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

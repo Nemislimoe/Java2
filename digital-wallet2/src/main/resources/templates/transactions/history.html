@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:replace="~{layout :: sidebar}"></div>
+<div class="main" th:with="activePage='transactions'">
+    <div class="page-header flex justify-between items-center">
+        <div>
+            <h2>Історія транзакцій</h2>
+            <p th:if="${account}" th:text="'Рахунок: ' + ${account.accountNumber}">Всі транзакції</p>
+            <p th:unless="${account}">Всі ваші транзакції</p>
+        </div>
+        <a th:href="@{/transactions/transfer}" class="btn btn-primary">↔️ Новий переказ</a>
+    </div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <!-- Account selector -->
+    <div th:if="${accounts}" class="card mb-4 card-sm">
+        <div class="flex gap-2" style="flex-wrap:wrap;align-items:center">
+            <span class="text-muted text-sm">Фільтр по рахунку:</span>
+            <a th:href="@{/transactions}" class="btn btn-secondary btn-sm">Всі</a>
+            <a th:each="acc : ${accounts}" th:href="@{/transactions/account/{id}(id=${acc.id})}"
+               class="btn btn-secondary btn-sm" th:text="${acc.accountNumber} + ' (' + ${acc.currency} + ')'"></a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div th:if="${transactions.empty}" style="text-align:center;padding:32px;color:var(--text2)">
+            Транзакцій не знайдено
+        </div>
+        <div class="table-wrap" th:unless="${transactions.empty}">
+            <table>
+                <thead><tr><th>#</th><th>Тип</th><th>Сума</th><th>Опис</th><th>Категорія</th><th>Статус</th><th>Дата</th></tr></thead>
+                <tbody>
+                <tr th:each="tx : ${transactions}">
+                    <td class="text-muted text-sm" th:text="${tx.id}"></td>
+                    <td>
+                        <span th:switch="${tx.type.name()}">
+                            <span th:case="'DEPOSIT'" class="badge badge-green">▲ Поповнення</span>
+                            <span th:case="'WITHDRAWAL'" class="badge badge-red">▼ Зняття</span>
+                            <span th:case="'TRANSFER'" class="badge badge-blue">↔ Переказ</span>
+                            <span th:case="'FEE'" class="badge badge-yellow">✦ Комісія</span>
+                            <span th:case="'REFUND'" class="badge badge-green">↩ Повернення</span>
+                        </span>
+                    </td>
+                    <td class="font-bold">
+                        <span th:if="${tx.type.name()=='DEPOSIT' or tx.type.name()=='REFUND'}" class="text-green"
+                              th:text="'+ ' + ${#numbers.formatDecimal(tx.amount,1,2)} + ' ' + ${tx.currency}"></span>
+                        <span th:unless="${tx.type.name()=='DEPOSIT' or tx.type.name()=='REFUND'}" class="text-red"
+                              th:text="'- ' + ${#numbers.formatDecimal(tx.amount,1,2)} + ' ' + ${tx.currency}"></span>
+                    </td>
+                    <td class="text-sm" th:text="${tx.description}">-</td>
+                    <td>
+                        <span th:switch="${tx.category?.name()}">
+                            <span th:case="'FOOD'">🍔 Їжа</span>
+                            <span th:case="'TRANSPORT'">🚗 Транспорт</span>
+                            <span th:case="'ENTERTAINMENT'">🎭 Розваги</span>
+                            <span th:case="'BILLS'">📑 Рахунки</span>
+                            <span th:case="*">📦 Інше</span>
+                        </span>
+                    </td>
+                    <td>
+                        <span th:if="${tx.status.name()=='COMPLETED'}" class="badge badge-green">✓</span>
+                        <span th:if="${tx.status.name()=='FAILED'}" class="badge badge-red">✗</span>
+                        <span th:if="${tx.status.name()=='PENDING'}" class="badge badge-yellow">…</span>
+                    </td>
+                    <td class="text-sm text-muted" th:text="${#temporals.format(tx.timestamp,'dd.MM.yyyy HH:mm')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:replace="~{layout :: sidebar}"></div>
+<div class="main" th:with="activePage='admin'">
+    <div class="page-header flex justify-between items-center">
+        <div><h2>👥 Управління користувачами</h2><p>Перегляд та блокування користувачів</p></div>
+        <a th:href="@{/admin}" class="btn btn-secondary">← Панель</a>
+    </div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>Ім'я</th><th>Email</th><th>Роль</th><th>Статус</th><th>Рахунків</th><th>Реєстрація</th><th>Дія</th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.id}"></td>
+                    <td th:text="${u.name}"></td>
+                    <td th:text="${u.email}"></td>
+                    <td><span th:if="${u.role.name()=='ADMIN'}" class="badge badge-blue">ADMIN</span>
+                        <span th:if="${u.role.name()=='USER'}" class="badge badge-gray">USER</span></td>
+                    <td><span th:if="${u.status.name()=='ACTIVE'}" class="badge badge-green">Активний</span>
+                        <span th:if="${u.status.name()=='BLOCKED'}" class="badge badge-red">Заблоковано</span></td>
+                    <td th:text="${u.accounts.size()}">0</td>
+                    <td class="text-sm text-muted" th:text="${#temporals.format(u.createdAt,'dd.MM.yyyy HH:mm')}"></td>
+                    <td class="flex gap-2">
+                        <form th:if="${u.status.name()=='ACTIVE'}" th:action="@{/admin/users/{id}/block(id=${u.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn btn-danger btn-sm">🔒 Блок</button>
+                        </form>
+                        <form th:if="${u.status.name()=='BLOCKED'}" th:action="@{/admin/users/{id}/unblock(id=${u.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn btn-success btn-sm">🔓 Розблок</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

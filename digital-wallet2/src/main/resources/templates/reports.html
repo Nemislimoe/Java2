@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:replace="~{layout :: sidebar}"></div>
+<div class="main" th:with="activePage='reports'">
+    <div class="page-header"><h2>📄 Звіти</h2><p>Генерація фінансових звітів у форматі CSV/TXT</p></div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="grid-2">
+        <!-- Account reports -->
+        <div class="card">
+            <h3 style="font-size:15px;font-weight:700;margin-bottom:16px">📊 Звіт по рахунку</h3>
+            <div th:if="${accounts.empty}" class="text-muted text-sm">Немає рахунків</div>
+            <div th:each="acc : ${accounts}" class="flex justify-between items-center" style="padding:10px 0;border-bottom:1px solid var(--border)">
+                <div>
+                    <div class="text-sm font-bold" th:text="${acc.accountNumber}"></div>
+                    <div class="text-muted" style="font-size:11px" th:text="${acc.type} + ' | ' + ${acc.currency}"></div>
+                </div>
+                <div class="flex gap-2">
+                    <a th:href="@{/reports/account/{id}(id=${acc.id})}" class="btn btn-secondary btn-sm">CSV</a>
+                    <a th:href="@{/reports/history/{id}(id=${acc.id})}" class="btn btn-secondary btn-sm">TXT</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- User report -->
+        <div class="card">
+            <h3 style="font-size:15px;font-weight:700;margin-bottom:16px">👤 Звіт по користувачу</h3>
+            <p class="text-muted text-sm mb-4">Загальний звіт по вашому акаунту: всі рахунки, баланси, дата реєстрації.</p>
+            <a th:href="@{/reports/user}" class="btn btn-primary">Завантажити CSV</a>
+        </div>
+
+        <!-- Monthly report -->
+        <div class="card">
+            <h3 style="font-size:15px;font-weight:700;margin-bottom:16px">📅 Місячний фінансовий звіт</h3>
+            <form th:action="@{/reports/monthly}" method="get" class="flex gap-2 items-end">
+                <div class="form-group" style="margin:0;flex:1">
+                    <label>Рік</label>
+                    <input type="number" name="year" th:value="${currentYear}" class="form-control" min="2020" max="2030"/>
+                </div>
+                <div class="form-group" style="margin:0;flex:1">
+                    <label>Місяць</label>
+                    <select name="month" class="form-control">
+                        <option value="1" th:selected="${currentMonth==1}">Січень</option>
+                        <option value="2" th:selected="${currentMonth==2}">Лютий</option>
+                        <option value="3" th:selected="${currentMonth==3}">Березень</option>
+                        <option value="4" th:selected="${currentMonth==4}">Квітень</option>
+                        <option value="5" th:selected="${currentMonth==5}">Травень</option>
+                        <option value="6" th:selected="${currentMonth==6}">Червень</option>
+                        <option value="7" th:selected="${currentMonth==7}">Липень</option>
+                        <option value="8" th:selected="${currentMonth==8}">Серпень</option>
+                        <option value="9" th:selected="${currentMonth==9}">Вересень</option>
+                        <option value="10" th:selected="${currentMonth==10}">Жовтень</option>
+                        <option value="11" th:selected="${currentMonth==11}">Листопад</option>
+                        <option value="12" th:selected="${currentMonth==12}">Грудень</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-bottom:0">CSV ↓</button>
+            </form>
+        </div>
+
+        <!-- Info card -->
+        <div class="card" style="background:rgba(59,130,246,.05);border-color:rgba(59,130,246,.2)">
+            <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;color:var(--accent)">ℹ️ Формати звітів</h3>
+            <ul style="list-style:none;font-size:13px;color:var(--text2)">
+                <li style="padding:4px 0">📊 <strong>CSV</strong> — відкривається в Excel / Google Sheets</li>
+                <li style="padding:4px 0">📝 <strong>TXT</strong> — текстовий файл з повною історією</li>
+                <li style="padding:4px 0">📅 Звіти зберігаються у папці <code>./reports/</code></li>
+                <li style="padding:4px 0">🕐 Місячні звіти генеруються автоматично 1-го числа</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</body>
+</html>

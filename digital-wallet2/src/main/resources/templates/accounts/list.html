@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:replace="~{layout :: sidebar}"></div>
+<div class="main" th:with="activePage='accounts'">
+    <div class="page-header flex justify-between items-center">
+        <div><h2>Мої рахунки</h2><p>Управління вашими фінансовими рахунками</p></div>
+        <a th:href="@{/accounts/create}" class="btn btn-primary">+ Створити рахунок</a>
+    </div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${accounts.empty}" class="card" style="text-align:center;padding:48px">
+        <div style="font-size:48px;margin-bottom:16px">💳</div>
+        <h3>У вас ще немає рахунків</h3>
+        <p class="text-muted mt-4">Створіть перший рахунок для початку роботи</p>
+        <a th:href="@{/accounts/create}" class="btn btn-primary mt-6">Створити рахунок</a>
+    </div>
+    <div class="grid-3" th:unless="${accounts.empty}">
+        <div th:each="acc : ${accounts}" class="card">
+            <div class="flex justify-between items-center mb-4">
+                <span th:switch="${acc.type.name()}">
+                    <span th:case="'DEBIT'" class="badge badge-blue">💳 Дебетний</span>
+                    <span th:case="'CREDIT'" class="badge badge-yellow">💰 Кредитний</span>
+                    <span th:case="'SAVINGS'" class="badge badge-green">🏦 Ощадний</span>
+                </span>
+                <span th:if="${acc.status.name() == 'ACTIVE'}" class="badge badge-green">●&nbsp;Активний</span>
+                <span th:if="${acc.status.name() == 'BLOCKED'}" class="badge badge-red">●&nbsp;Заблоковано</span>
+                <span th:if="${acc.status.name() == 'CLOSED'}" class="badge badge-gray">●&nbsp;Закрито</span>
+            </div>
+            <div style="font-size:11px;color:var(--text2);margin-bottom:4px">Номер рахунку</div>
+            <code style="font-size:12px" th:text="${acc.accountNumber}"></code>
+            <div style="font-size:28px;font-weight:800;margin:16px 0;color:var(--accent2)"
+                 th:text="${#numbers.formatDecimal(acc.balance,1,2)} + ' ' + ${acc.currency}">0.00 UAH</div>
+            <div style="font-size:12px;color:var(--text2)" th:text="'Відкрито: ' + ${#temporals.format(acc.createdAt,'dd.MM.yyyy')}"></div>
+            <a th:href="@{/accounts/{id}(id=${acc.id})}" class="btn btn-secondary w-full mt-4">Деталі рахунку →</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

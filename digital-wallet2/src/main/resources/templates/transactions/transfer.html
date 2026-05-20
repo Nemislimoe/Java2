@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:replace="~{layout :: sidebar}"></div>
+<div class="main" th:with="activePage='transfer'">
+    <div class="page-header">
+        <h2>Переказ коштів</h2>
+        <p>Комісія за переказ становить 2% від суми</p>
+    </div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div class="card" style="max-width:560px">
+        <form th:action="@{/transactions/transfer}" th:object="${transfer}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <div class="form-group">
+                <label>З рахунку (відправник)</label>
+                <select th:field="*{fromAccountId}" class="form-control" required>
+                    <option value="">-- Виберіть рахунок --</option>
+                    <option th:each="acc : ${myAccounts}"
+                            th:value="${acc.id}"
+                            th:text="${acc.accountNumber} + ' | ' + ${acc.currency} + ' | Баланс: ' + ${#numbers.formatDecimal(acc.balance,1,2)}">
+                    </option>
+                </select>
+                <div class="text-sm" th:if="${#fields.hasErrors('fromAccountId')}" th:errors="*{fromAccountId}" style="color:var(--danger)"></div>
+            </div>
+            <div class="form-group">
+                <label>На рахунок (отримувач)</label>
+                <select th:field="*{toAccountId}" class="form-control" required>
+                    <option value="">-- Виберіть рахунок --</option>
+                    <option th:each="acc : ${allAccounts}"
+                            th:value="${acc.id}"
+                            th:text="${acc.accountNumber} + ' | ' + ${acc.user.name} + ' | ' + ${acc.currency}">
+                    </option>
+                </select>
+                <div class="text-sm" th:if="${#fields.hasErrors('toAccountId')}" th:errors="*{toAccountId}" style="color:var(--danger)"></div>
+            </div>
+            <div class="form-group">
+                <label>Сума переказу</label>
+                <input type="number" th:field="*{amount}" step="0.01" min="0.01" class="form-control" placeholder="0.00" required/>
+                <div class="text-sm text-muted mt-4">Додатково буде знято 2% комісії</div>
+                <div class="text-sm" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}" style="color:var(--danger)"></div>
+            </div>
+            <div class="form-group">
+                <label>Категорія</label>
+                <select th:field="*{category}" class="form-control">
+                    <option value="FOOD">🍔 Їжа</option>
+                    <option value="TRANSPORT">🚗 Транспорт</option>
+                    <option value="ENTERTAINMENT">🎭 Розваги</option>
+                    <option value="BILLS">📑 Рахунки</option>
+                    <option value="OTHER" selected>📦 Інше</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Опис (необов'язково)</label>
+                <input type="text" th:field="*{description}" class="form-control" placeholder="Призначення платежу"/>
+            </div>
+            <div class="flex gap-2 mt-6">
+                <button type="submit" class="btn btn-primary">Виконати переказ ↔️</button>
+                <a th:href="@{/transactions}" class="btn btn-secondary">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

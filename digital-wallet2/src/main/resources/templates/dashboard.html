@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:replace="~{layout :: sidebar}"></div>
+<div class="main" th:with="activePage='dashboard'">
+
+    <div class="page-header flex justify-between items-center">
+        <div>
+            <h2>Дашборд</h2>
+            <p th:text="'Вітаємо, ' + ${user.name} + '!'">Вітаємо!</p>
+        </div>
+        <a th:href="@{/accounts/create}" class="btn btn-primary">+ Новий рахунок</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="grid-4 mb-4">
+        <div class="stat-card">
+            <div class="label">Загальний баланс</div>
+            <div class="value text-green" th:text="${#numbers.formatDecimal(totalBalance, 1, 2)} + ' ₴'">0.00 ₴</div>
+            <div class="sub">по всіх рахунках</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Рахунків</div>
+            <div class="value" th:text="${accounts.size()}">0</div>
+            <div class="sub">активних та заблокованих</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Транзакцій</div>
+            <div class="value" th:text="${totalTx}">0</div>
+            <div class="sub">всього операцій</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Статус акаунту</div>
+            <div class="value" style="font-size:20px">
+                <span th:if="${user.status.name() == 'ACTIVE'}" class="badge badge-green">✓ Активний</span>
+                <span th:if="${user.status.name() == 'BLOCKED'}" class="badge badge-red">✗ Заблоковано</span>
+            </div>
+            <div class="sub" th:text="${user.role.name() == 'ADMIN'} ? 'Адміністратор' : 'Користувач'"></div>
+        </div>
+    </div>
+
+    <div class="card mt-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 style="font-size:16px;font-weight:700">Мої рахунки</h3>
+            <a th:href="@{/accounts}" class="btn btn-secondary btn-sm">Всі рахунки →</a>
+        </div>
+        <div th:if="${accounts.empty}" class="text-muted text-sm" style="padding:24px;text-align:center">
+            У вас ще немає рахунків. <a th:href="@{/accounts/create}" style="color:var(--accent)">Створіть перший!</a>
+        </div>
+        <div class="table-wrap" th:unless="${accounts.empty}">
+            <table>
+                <thead><tr><th>Номер рахунку</th><th>Тип</th><th>Валюта</th><th>Баланс</th><th>Статус</th><th>Дія</th></tr></thead>
+                <tbody>
+                <tr th:each="acc : ${accounts}">
+                    <td><code th:text="${acc.accountNumber}" style="font-size:12px;color:var(--text2)"></code></td>
+                    <td>
+                        <span th:switch="${acc.type.name()}">
+                            <span th:case="'DEBIT'" class="badge badge-blue">Дебетний</span>
+                            <span th:case="'CREDIT'" class="badge badge-yellow">Кредитний</span>
+                            <span th:case="'SAVINGS'" class="badge badge-green">Ощадний</span>
+                        </span>
+                    </td>
+                    <td th:text="${acc.currency}">UAH</td>
+                    <td class="font-bold" th:text="${#numbers.formatDecimal(acc.balance, 1, 2)} + ' ' + ${acc.currency}">0.00</td>
+                    <td>
+                        <span th:if="${acc.status.name() == 'ACTIVE'}" class="badge badge-green">Активний</span>
+                        <span th:if="${acc.status.name() == 'BLOCKED'}" class="badge badge-red">Заблоковано</span>
+                        <span th:if="${acc.status.name() == 'CLOSED'}" class="badge badge-gray">Закрито</span>
+                    </td>
+                    <td><a th:href="@{/accounts/{id}(id=${acc.id})}" class="btn btn-secondary btn-sm">Деталі</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mt-6">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Швидкі дії</h3>
+        <div class="grid-4" style="gap:12px">
+            <a th:href="@{/accounts/create}" class="btn btn-primary">💳 Новий рахунок</a>
+            <a th:href="@{/transactions/transfer}" class="btn btn-success">↔️ Переказ</a>
+            <a th:href="@{/analytics}" class="btn btn-secondary">📊 Аналітика</a>
+            <a th:href="@{/reports}" class="btn btn-secondary">📄 Звіти</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

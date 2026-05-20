@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:replace="~{layout :: sidebar}"></div>
+<div class="main">
+    <div style="max-width:480px;margin:80px auto;text-align:center">
+        <div style="font-size:64px;margin-bottom:16px">⚠️</div>
+        <h2 style="font-size:22px;font-weight:700;margin-bottom:12px">Помилка</h2>
+        <div class="alert alert-danger" th:text="${error}">Сталася помилка</div>
+        <div class="flex gap-2 mt-6" style="justify-content:center">
+            <a th:href="@{/dashboard}" class="btn btn-primary">← Дашборд</a>
+            <a th:href="javascript:history.back()" class="btn btn-secondary">Назад</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
